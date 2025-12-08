@@ -229,3 +229,4 @@ static void __exit encExit(void) {
 
 module_init(encInit);
 module_exit(encExit);
+MODULE_LICENSE("GPL");
