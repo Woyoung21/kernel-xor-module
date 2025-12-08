@@ -59,7 +59,7 @@ static struct file_operations encFops = {
     .unlocked_ioctl = encIoctl
 };
 
-
+//link private_data ptr to global struct
 static int encOpen(struct inode *inode, struct file *fs) {
 
     fs->private_data = &encDev;
@@ -67,13 +67,15 @@ static int encOpen(struct inode *inode, struct file *fs) {
     return 0;
 }
 
+//logs the device was released
 static int encRelease(struct inode *inode, struct file *fs) {
 
     printk(KERN_INFO "[enc] release called.\n");
     return 0;
-
 }
 
+//copies encrypted/decrypted bytes from struct buff -> userspace
+//returns number of bytes successfully read
 static ssize_t encRead(struct file *fs, char __user *buf,
                         size_t hsize, loff_t *offset) {
 
@@ -105,6 +107,8 @@ static ssize_t encRead(struct file *fs, char __user *buf,
     return (ssize_t)toCopy;
 }
 
+//copies data from user space to struct buffer and uses key to XOR
+//each bytes of the buf (repeating the key), updatings tracking vars
 static ssize_t encWrite(struct file *fs, const char __user *buf,
                         size_t hsize, loff_t *offset) {
 
@@ -150,6 +154,9 @@ static ssize_t encWrite(struct file *fs, const char __user *buf,
     return (ssize_t)len;
 }
 
+//Handles control command from user space. Copies an encryptionKey struct
+//from user space with validation and stores it in myKey. Copies CMD_SET_MODE
+//and determines how too update mode. 
 static long encIoctl(struct file *fs, unsigned int command,
                         unsigned long data) {
 
@@ -204,6 +211,9 @@ static long encIoctl(struct file *fs, unsigned int command,
 
 }
 
+//Init functioncalled when driver is loaded. Initializes encDev struct
+//to 0 and sets default mode to Encrypt while registering the char device
+//with the kernel.
 static int __init encInit(void) {
 
     memset(&encDev, 0, sizeof(encDev));
@@ -221,12 +231,15 @@ static int __init encInit(void) {
 
 }
 
+//Module cleanup function called when the driver is unloaded.
+//Unregisters the char device.
 static void __exit encExit(void) {
 
     unregister_chrdev(majorNumber, DEVICE_NAME);
     printk(KERN_INFO "[enc] unloaded.\n");
 }
 
+//Macros for the kernel
 module_init(encInit);
 module_exit(encExit);
 MODULE_LICENSE("GPL");

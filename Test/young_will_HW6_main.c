@@ -27,8 +27,8 @@ typedef struct encryptionkey {
     int length;
 } encryptionKey;
 
-#define ENCRYPT_MODE 0
-#define DECRYPT_MODE 1
+#define ENCRYPT_MODE 4
+#define DECRYPT_MODE 5
 
 #define CMD_SET_KEY 1
 #define CMD_SET_MODE 3
@@ -78,7 +78,7 @@ int main(void) {
 
     printf("Key set (length = %d).\n", key.length);
 
-    printf("Enter message to encrypt (no spaces, mac 255 characters): ");
+    printf("Enter message to encrypt (no spaces, max 255 characters): ");
     if (scanf("%255s", msg) != 1) {
 
         printf("Error reading message.\n");
@@ -172,6 +172,5 @@ int main(void) {
 
     close(fd);
     return 0;
-
 
 }
